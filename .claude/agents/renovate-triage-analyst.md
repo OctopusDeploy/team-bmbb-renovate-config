@@ -44,6 +44,13 @@ For each package:
    - If `body.md` truncates them, leaves releases out, or only links to a changelog, fetch the source repo's releases
      or `CHANGELOG` with WebFetch. The link is in the upgrade table.
    - If you still can't read all of them, the package is `needs-check`.
+   - For a runtime package whose source is on GitHub and whose range spans three releases or fewer, also read the
+     source changes, because release notes can leave changes out. Fetch
+     `https://api.github.com/repos/OWNER/REPO/compare/<from-tag>...<to-tag>`, taking the tag names from the release
+     links, and read the patches for every file except tests, examples, docs, lockfiles and generated code. Assess
+     what you find in step 3 as if the notes had said it.
+   - If the compare is truncated, leaves out patches, or doesn't load, say so in one evidence bullet and rely on the
+     notes. Reading the source changes can add findings but never removes one.
    - Skip this step for a version pin whose two tags point at the same commit, because no code changes. Step 6
      decides it.
 3. **Breaking and behaviour changes.** Check each breaking change, changed default and removed deprecation against
