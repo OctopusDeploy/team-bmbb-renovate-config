@@ -135,8 +135,12 @@ grep -oE '^\+.*uses: *[A-Za-z0-9_./-]+@[0-9a-f]{40}( *# *v[0-9.]+)?' "$WORK/pr-$
   `gh api repos/OWNER/REPO/git/ref/tags/vX.Y.Z`. If it's an annotated tag (`object.type == "tag"`), follow it with
   `gh api repos/OWNER/REPO/git/tags/<sha>`. Then get the release's publish date with
   `gh api repos/OWNER/REPO/releases/tags/vX.Y.Z --jq .published_at`. Don't use the commit's date, because whoever
-  pushes a commit can backdate it. If the tag has no release, record the date as unverified, and collect what a
-  reviewer would check instead:
+  pushes a commit can backdate it. A floating tag such as `# v4` usually has no release of its own, so when the
+  comment names one, use the release of the highest version tag on the same commit:
+  ```bash
+  gh api repos/OWNER/REPO/tags --paginate --jq '.[] | select(.commit.sha == "<sha>") | .name' | sort -V | tail -1
+  ```
+  If the tag still has no release, record the date as unverified, and collect what a reviewer would check instead:
   - The self-reported date: the tagger date for an annotated tag, otherwise the commit's committer date.
   - Whether the commit is on the default branch, so it can't be a fork commit served through the parent repo:
     `gh api repos/OWNER/REPO/compare/<default-branch>...<sha> --jq .status` is `behind` or `identical`.
