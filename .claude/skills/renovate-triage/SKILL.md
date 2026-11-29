@@ -151,6 +151,14 @@ grep -oE '^\+.*uses: *[A-Za-z0-9_./-]+@[0-9a-f]{40}( *# *v[0-9.]+)?' "$WORK/pr-$
       { cat; echo vX.Y.Z; } | sort -uV | grep -x -B1 vX.Y.Z | head -1
     ```
     If that prints the tag itself, there's no earlier release, so leave the link out.
+
+  When the PR replaces an older SHA of the same action, the releases in between are the range the subagent reads, so
+  find where it starts. Take the old SHA from the removed line:
+  ```bash
+  grep -oE '^-.*uses: *OWNER/REPO@[0-9a-f]{40}' "$WORK/pr-$N/diff.patch" | grep -oE '[0-9a-f]{40}$' | sort -u
+  ```
+  Resolve it to the highest version tag on its commit with the same `tags` lookup as above. If it has none, record
+  that the old SHA has no version tag.
 - **Action version pins** (`v7` → `v7.0.1`): resolve both tags the same way, and get the new tag's release date.
 - **Container digests:** check the digest against the tag with `docker buildx imagetools inspect <image>:<tag>`.
   Then get the image's build date with
