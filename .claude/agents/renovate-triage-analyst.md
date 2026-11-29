@@ -60,7 +60,8 @@ For each package:
 5. **Coverage.** For a runtime package, find the call sites and the tests that exercise them.
    - For each behaviour change, answer yes or no: would one of those tests fail if the change broke the repo?
    - For tooling, CI running the tool on the PR is the coverage. The lint job covers eslint, and the test job covers
-     jest. A tool that only runs after merge, such as a release or publish workflow, has no coverage.
+     jest. A tool CI doesn't run on the PR, such as one used only after merge or only in a manually triggered
+     workflow, has no coverage.
    - Never recommend adding tests.
 6. **Pins and digests.** Check every pin and digest against the facts you were given, whether or not `body.md` asks
    for it:
@@ -85,6 +86,7 @@ merges. Overlaps don't change the verdict.
 A package is `low-risk` only when every one of these is true. Otherwise it's `needs-check`.
 
 - You read every release in the range, or the package is a version pin whose tags point at the same commit.
+- It isn't a major-version bump of a tool CI doesn't run on the PR.
 - No change falls under **Needs a change**.
 - Every new requirement is met.
 - Every pin and digest is fine.
@@ -106,7 +108,7 @@ evidence:
 - **<short label>:** <one sentence with path:line>
 - **Not applicable:** <up to five names of changes that don't apply, comma-separated, then "+N others">
 - **Usage:** <path:line list, or "not referenced in source">
-- **Coverage:** <the tests, or "none", then yes or no for each behaviour change; or "CI runs <tool>"; or "runs after merge, so CI doesn't cover it">
+- **Coverage:** <the tests, or "none", then yes or no for each behaviour change; or "CI runs <tool>"; or "CI doesn't run it on the PR">
 ```
 
 People read the headline and skim the evidence, so keep both short:
