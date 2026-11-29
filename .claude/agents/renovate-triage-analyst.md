@@ -44,6 +44,8 @@ For each package:
    - If `body.md` truncates them, leaves releases out, or only links to a changelog, fetch the source repo's releases
      or `CHANGELOG` with WebFetch. The link is in the upgrade table.
    - If you still can't read all of them, the package is `needs-check`.
+   - Skip this step for a version pin whose two tags point at the same commit, because no code changes. Step 6
+     decides it.
 3. **Breaking and behaviour changes.** Check each breaking change, changed default and removed deprecation against
    the clone. Skip fixes and new features unless the notes say they change existing behaviour.
    - Grep for the APIs, options and config it names. Skip `dist/`, lockfiles and generated code.
@@ -82,7 +84,7 @@ merges. Overlaps don't change the verdict.
 
 A package is `low-risk` only when every one of these is true. Otherwise it's `needs-check`.
 
-- You read every release in the range.
+- You read every release in the range, or the package is a version pin whose tags point at the same commit.
 - No change falls under **Needs a change**.
 - Every new requirement is met.
 - Every pin and digest is fine.
