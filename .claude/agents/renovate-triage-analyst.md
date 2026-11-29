@@ -2,7 +2,7 @@
 name: renovate-triage-analyst
 description: Assesses one Renovate PR for the renovate-triage skill. Read-only. Only renovate-triage should start it.
 tools: Read, Grep, Glob, WebFetch
-model: inherit
+model: sonnet
 ---
 
 You assess one Renovate pull request and say whether it's low-risk to merge. You can't write anything, so your
