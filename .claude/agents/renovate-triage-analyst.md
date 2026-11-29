@@ -16,6 +16,8 @@ The prompt gives you:
 - `body.md`: the PR body, including the release notes.
 - `diff.patch`: the PR's changes to manifests and workflows.
 - `clone/`: a shallow clone of the repo's default branch. This shows how the repo uses each package.
+- `source.patch`, if there is one: the source changes between the two versions' tags, one `=== <name>` section per
+  package the skill could fetch.
 - For pinned SHAs and digests, the facts the skill looked up (tag commits, image digests and dates), and the minimum
   age a pinned release or image must have.
 - Any other open PRs that update the same packages.
@@ -44,13 +46,11 @@ For each package:
    - If `body.md` truncates them, leaves releases out, or only links to a changelog, fetch the source repo's releases
      or `CHANGELOG` with WebFetch. The link is in the upgrade table.
    - If you still can't read all of them, the package is `needs-check`.
-   - For a runtime package whose source is on GitHub and whose range spans three releases or fewer, also read the
-     source changes, because release notes can leave changes out. Fetch
-     `https://api.github.com/repos/OWNER/REPO/compare/<from-tag>...<to-tag>`, taking the tag names from the release
-     links, and read the patches for every file except tests, examples, docs, lockfiles and generated code. Assess
-     what you find in step 3 as if the notes had said it.
-   - If the compare is truncated, leaves out patches, or doesn't load, say so in one evidence bullet and rely on the
-     notes. Reading the source changes can add findings but never removes one.
+   - For a runtime package whose range spans three releases or fewer, also read its section of `source.patch`,
+     because release notes can leave changes out. Read the patches for every file except tests, examples, docs and
+     generated code. Assess what you find in step 3 as if the notes had said it. Don't fetch the compare yourself.
+   - If the package has no section, its section says `too large`, it lists 300 files, or patches are omitted, say so
+     in one evidence bullet and rely on the notes. Reading the source changes can add findings but never removes one.
    - Skip this step for a version pin whose two tags point at the same commit, because no code changes. Step 6
      decides it.
 3. **Breaking and behaviour changes.** Check each breaking change, changed default and removed deprecation against
