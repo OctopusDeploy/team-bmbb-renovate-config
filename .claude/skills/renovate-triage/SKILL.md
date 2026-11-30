@@ -90,7 +90,8 @@ Sort each PR into one of these:
 
 - **Modified by a human:** the commit check above prints `true`. Don't give a verdict. If it has either triage label,
   remove it, because the verdict no longer describes the branch.
-- **Already triaged:** its marker lists the same upgrades as the PR's table. Skip it, unless `force` is set. If its
+- **Already triaged:** its marker lists the same upgrades as the PR's table, and has an `action=` if its verdict is
+  `needs-check`. Skip it, unless `force` is set. If its
   triage label differs from the marker's verdict, or is missing, someone changed it by hand. Leave it alone, and
   report it under its current label. Compare the two as sets of `<name> <from>-><to>` entries:
   - From the marker, take the entries before ` | verdict=` and drop each one's trailing ` (<kind>)`.
@@ -205,11 +206,12 @@ Start one `renovate-triage-analyst` subagent per PR, all in the same message so 
 Check each answer before using it:
 
 - `verdict` is exactly `low-risk` or `needs-check`.
+- A `needs-check` answer has an `action` of exactly `change`, `unverified` or `verify`. A `low-risk` one has none.
 - `upgrades` lists the same entries as the table, compared the way step 1 compares a marker.
 - The evidence contains at least one `path:line`.
 
-If an answer fails these checks, treat the PR as `needs-check` and make the headline "The assessment was incomplete;
-review by hand."
+If an answer fails these checks, treat the PR as `needs-check` with the action `unverified`, and make the headline
+"The assessment was incomplete; review by hand."
 
 If the only problem is length (a headline over 30 words, or more than six evidence bullets), keep the verdict and
 ask that subagent once to shorten its answer.
@@ -223,7 +225,7 @@ Build the comment for each triaged PR:
 
 ### <emoji> Renovate triage: <verdict>
 
-**<Why | To check>:** <headline>
+**<label>:** <headline>
 
 <details>
 <summary>Evidence</summary>
@@ -233,14 +235,16 @@ Build the comment for each triaged PR:
 </details>
 
 <sub>Triaged <YYYY-MM-DD> · <from> → <to>, or <N> packages for a group</sub>
-<!-- renovate-triage: <upgrades, sorted by name and joined with ", "> | verdict=<verdict> -->
+<!-- renovate-triage: <upgrades, sorted by name and joined with ", "> | verdict=<verdict>[ | action=<action>] -->
 ```
 
-For `low-risk`, use 🟢 and **Why**. For `needs-check`, use ⚠️ and **To check**. Never use ✅, because it reads as a
-passing check or an approval.
+For `low-risk`, use 🟢 and the label **Why**. For `needs-check`, use ⚠️ and take the label from the action:
+**Needs a change** for `change`, **Couldn't verify** for `unverified`, and **Check before merging** for `verify`.
+Never use ✅, because it reads as a passing check or an approval.
 
 The marker is how later runs decide whether to skip a PR. Keep its format exact, for example:
-`<!-- renovate-triage: @eslint/js 9.39.5->10.0.0 (tooling), eslint 9.39.5->10.0.0 (tooling) | verdict=needs-check -->`.
+`<!-- renovate-triage: @eslint/js 9.39.5->10.0.0 (tooling), eslint 9.39.5->10.0.0 (tooling) | verdict=needs-check | action=change -->`.
+Add ` | action=<action>` only for `needs-check`.
 
 Unless this is a `dry-run`:
 
@@ -271,11 +275,14 @@ per PR: the PR link, a short title, and a few words. Leave the details on the PR
 - [#101](url) some-lib v3: only drops support for a Node version we don't use
 - [#102](url) pin dependencies: SHAs match their tags (overlaps #104)
 
-**Needs a check, CI green**
-- [#103](url) some-compiler v6: check the changed default in tsconfig.json
+**Needs a change**
+- [#106](url) some-framework v4: ESM-only, but the build compiles to require() (CI failing)
 
-**Needs a check, CI failing**
-- [#106](url) some-framework v4: ESM-only, but the build compiles to require()
+**Couldn't verify**
+- [#107](url) some-runtime patches: release notes for 10.0.12-10.0.15 not found
+
+**Check before merging**
+- [#103](url) some-compiler v6: check the changed default in tsconfig.json
 
 **Low-risk, waiting**
 - [#104](url) some-action v5: checks failing (overlaps #102)
@@ -294,10 +301,9 @@ Work out readiness now, from the data you already listed. Never store it in the 
   `BLOCKED` is expected, because the PR still needs a review.
 - **Low-risk, waiting:** `$LOW_RISK_LABEL`, but not ready. Say why: checks pending, checks failing, behind, or
   conflicts. If `mergeable` is `UNKNOWN`, query it once more before deciding.
-- **Needs a check, CI green:** `$NEEDS_CHECK_LABEL`, and no check has failed. Pending checks count as green, because
-  nothing has caught the problem yet, and a passing build won't stop someone merging them.
-- **Needs a check, CI failing:** `$NEEDS_CHECK_LABEL`, and at least one check has finished without passing. CI
-  already blocks these.
+- **Needs a change**, **Couldn't verify** and **Check before merging:** `$NEEDS_CHECK_LABEL`, sorted by the action
+  in the PR's assessment, or in its marker if it was skipped as already triaged. End
+  the line with `(CI failing)` if at least one check has finished without passing.
 - **Modified by a human.**
 
 End the line of any PR that overlaps others with `(overlaps #A, #B)`, using the groups from step 1, so a reviewer

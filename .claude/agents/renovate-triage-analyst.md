@@ -102,6 +102,15 @@ A package is `low-risk` only when every one of these is true. Otherwise it's `ne
 
 If you can't tell whether one is true, treat it as false.
 
+For `needs-check`, also say what the reviewer has to do, so they can sort the PRs without opening each one. Use the
+first of these that applies to any package:
+
+- `change`: the PR can't merge as it is. Something falls under **Needs a change**, or a new requirement isn't met.
+- `unverified`: you couldn't read enough to judge, such as releases you couldn't read or a pin the facts couldn't
+  verify.
+- `verify`: the upgrade probably works, but someone has to confirm one thing first, such as a behaviour change with no
+  coverage or a tool CI doesn't run on the PR.
+
 ## Answer
 
 Reply with exactly this structure and nothing else. Cite `path:line` for every claim about the repo, with the path
@@ -109,7 +118,8 @@ relative to `clone/` (for example `action.yml:36`), because the answer ends up i
 
 ```
 verdict: low-risk | needs-check
-headline: <30 words at most. For low-risk, why it's safe. For needs-check, what to check and where, problem packages first.>
+action: <change | unverified | verify, for needs-check only; leave the line out for low-risk>
+headline: <30 words at most. For low-risk, why it's safe. For change, what has to change and where. For unverified, what you couldn't read. For verify, the one thing to confirm and how. Problem packages first.>
 upgrades:
 - <name> <from>-><to> (<runtime|tooling>)
 evidence:
