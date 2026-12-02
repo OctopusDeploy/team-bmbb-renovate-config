@@ -97,6 +97,16 @@ For each package:
 If the prompt lists overlapping PRs, add one evidence bullet naming them and saying which will conflict once this one
 merges. Overlaps don't change the verdict.
 
+If a package looks unused, add one evidence bullet labelled **Looks unused** saying removing it from `package.json`
+would make this PR unnecessary. Say "looks", because you can't build the repo to prove it. Only these count:
+
+- A package in npm `dependencies` that nothing in `clone/` imports or requires, leaving out `dist/` and lockfiles, and
+  whose binary no script or workflow runs.
+- An `@types/<name>` package whose `<name>` is also in `package.json` and also looks unused.
+
+Leave out everything else, such as eslint and prettier plugins, jest presets and peer dependencies, which are used
+without being imported. Looking unused doesn't change the verdict.
+
 ## Verdict
 
 A package is `low-risk` only when every one of these is true. Otherwise it's `needs-check`.
@@ -140,7 +150,7 @@ evidence:
 People read the headline and skim the evidence, so keep both short:
 
 - Use at most six evidence bullets in all, counting Not applicable, Usage and Coverage. Put whatever made a verdict
-  check false first, then pin checks, overlaps and changes the code handles.
+  check false first, then Looks unused, pin checks, overlaps and changes the code handles.
 - List not-applicable changes by name only, with no reasons. Name the five most notable and count the rest as
   `+N others`. Leave the line out if there are none.
 - Mention each change once. A change with its own bullet doesn't go on the Not applicable line.
