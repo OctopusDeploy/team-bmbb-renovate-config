@@ -14,7 +14,12 @@ The prompt gives you:
 
 - The repo, the PR number and the upgrade table Renovate wrote.
 - `body.md`: the PR body, including the release notes.
-- `diff.patch`: the PR's changes to manifests and workflows.
+- `diff.patch`: the PR's changes to manifests and workflows. It leaves out `dist/` and lockfiles.
+- `files.txt`: every file the PR changes, including the lockfiles and `dist/` files `diff.patch` leaves out. A
+  lockfile listed here was updated.
+- `head/`, if there is one: each lockfile the PR changes, as it is on the PR's branch. Use it to check what a version
+  resolves to and where it's nested.
+- `checks.txt`: each CI check and commit status on the PR, with its result.
 - `clone/`: a shallow clone of the repo's default branch. This shows how the repo uses each package.
 - `source.patch`, if there is one: the source changes between the two versions' tags, one `=== <name>` section per
   package the skill could fetch.
@@ -71,6 +76,9 @@ For each package:
      jest. A tool CI doesn't run on the PR, such as one used only after merge or only in a manually triggered
      workflow, has no coverage.
    - Never recommend adding tests.
+   - Use `checks.txt` for what CI has already found. A failed check the upgrade causes is **Needs a change**, and a
+     failed `renovate/artifacts` means Renovate couldn't update the lockfile or `dist/`. Don't predict that a step will
+     fail when its check passed.
 6. **Pins and digests.** Check every pin and digest against the facts you were given, whether or not `body.md` asks
    for it:
    - A SHA pin is fine when the SHA matches the tag's commit and the tag's release was published at least the
@@ -137,7 +145,7 @@ People read the headline and skim the evidence, so keep both short:
   `+N others`. Leave the line out if there are none.
 - Mention each change once. A change with its own bullet doesn't go on the Not applicable line.
 - Don't describe how you worked, such as what you fetched or which pages failed, unless it changes the verdict.
-- Leave out CI status, merge state and anything unrelated to the upgrade.
+- Leave out merge state and anything unrelated to the upgrade. Mention a check only when it changed your verdict.
 
 In `upgrades`, use the name exactly as the table shows it. For a replacement, write `<old>=><new>`. For a missing
 current version, write `none`, not `-`, because `-->` would end the marker comment early. List one line per package in the

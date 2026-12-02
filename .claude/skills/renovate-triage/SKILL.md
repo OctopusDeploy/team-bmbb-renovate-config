@@ -121,7 +121,23 @@ gh pr view "$N" -R "$REPO" --json body --jq .body > "$WORK/pr-$N/body.md"
 gh pr diff "$N" -R "$REPO" |
   awk '/^diff --git /{skip = ($3 ~ /^a\/dist\// || $3 ~ /(package-lock|packages\.lock)\.json$/)} !skip' \
   > "$WORK/pr-$N/diff.patch"
+gh pr view "$N" -R "$REPO" --json files --jq '.files[].path' > "$WORK/pr-$N/files.txt"
+gh pr view "$N" -R "$REPO" --json statusCheckRollup \
+  --jq '.statusCheckRollup[] | "\(.name // .context): \(.conclusion // .state // .status)"' > "$WORK/pr-$N/checks.txt"
 ```
+
+`diff.patch` leaves lockfiles out, so copy each lockfile the PR changes from its branch into `head/`, for the subagent
+to look up what resolves where:
+
+```bash
+grep -E '(^|/)(package-lock|packages\.lock)\.json$' "$WORK/pr-$N/files.txt" | while read -r LOCKFILE; do
+  mkdir -p "$WORK/pr-$N/head/$(dirname "$LOCKFILE")"
+  gh api -H "Accept: application/vnd.github.raw" "repos/$REPO/contents/$LOCKFILE?ref=$HEAD_REF" \
+    > "$WORK/pr-$N/head/$LOCKFILE"
+done
+```
+
+`$HEAD_REF` is the PR's `headRefName` from step 1.
 
 For pin and digest rows (`pin`, `pinDigest` or `digest` in the table), look up the facts the subagent needs. Do the
 same for any `uses:` line that `diff.patch` pins to a SHA, whatever the update type, because Renovate pins majors and
@@ -199,7 +215,8 @@ can't read that much. Leave a package out if either tag is missing.
 Start one `renovate-triage-analyst` subagent per PR, all in the same message so they run in parallel. Give each one:
 
 - the repo, the PR number and the upgrade table
-- the paths to `body.md`, `diff.patch` and the clone, and to `source.patch` if you wrote one
+- the paths to `body.md`, `diff.patch`, `files.txt`, `checks.txt` and the clone, and to `source.patch` and `head/` if
+  you wrote them
 - the pin facts and `$MINIMUM_AGE`, if there are any pins
 - the overlapping PRs, if any, with their numbers, titles and upgrade tables
 
