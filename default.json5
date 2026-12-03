@@ -12,7 +12,6 @@
 
   timezone: 'Australia/Brisbane',
   labels: ['dependencies'],
-  reviewers: ['team:team-big-mouth-billy-bass'],
   prConcurrentLimit: 10,
   prHourlyLimit: 5,
 
